@@ -1,0 +1,112 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: rtpengineentrypoint
+  namespace: jambonz
+  uid: 7f18f94c-66ad-4d08-b837-132858254086
+  resourceVersion: '615052'
+  creationTimestamp: '2025-10-14T17:27:14Z'
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: >
+      {"apiVersion":"v1","data":{"entrypoint.sh":"    #!/bin/bash\n    set
+      -e\n\n    PATH=/usr/local/bin:$PATH\n    INTERFACE_LIST=(\"eth0\"
+      \"ens3f0np0\" \"eno1\" \"ens33\" )\n\n    # Override the default list if
+      an environment variable is provided\n    if [ -n
+      \"$INTERFACE_LIST_OVERRIDE\" ]; then\n      IFS=',' read -ra
+      INTERFACE_LIST \u003c\u003c\u003c \"$INTERFACE_LIST_OVERRIDE\"\n   
+      fi\n\n    if [ -z \"$PUBLIC_IP\" ]; then\n      LOCAL_IP=$(ip addr show
+      flannel.1 | awk '/inet / {print $2}' | cut -f1 -d'/')\n      # use
+      following for cililum\n      # LOCAL_IP=$(ip addr show cilium_host | awk
+      '/inet / {print $2}' | cut -f1 -d'/')\n\n      # Loop through interfaces
+      to find the first one with an IP address\n      for iface in
+      \"${INTERFACE_LIST[@]}\"; do\n        PUBLIC_IP=$(ip addr show \"$iface\"
+      2\u003e/dev/null | awk '/inet / {print $2}' | cut -f1 -d'/')\n        if [
+      -n \"$PUBLIC_IP\" ]; then\n          break\n        fi\n     
+      done\n\n      if [ -z \"$PUBLIC_IP\" ]; then\n        echo \"Error: Could
+      not determine PUBLIC_IP from the specified interfaces:
+      ${INTERFACE_LIST[*]}\"\n        exit 1\n      fi\n\n     
+      PRIVATE_INTERFACE=\"private/${LOCAL_IP}\"\n     
+      PUBLIC_INTERFACE=\"public/${PUBLIC_IP}\"\n    fi\n\n    if [ -z
+      \"$RTP_START_PORT\" ]; then\n      RTP_START_PORT=40000\n    fi\n    if [
+      -z \"$RTP_END_PORT\" ]; then\n      RTP_END_PORT=60000\n    fi\n    if [
+      -z \"$LOGLEVEL\" ]; then\n      LOGLEVEL=5\n    fi\n\n    echo \"LOGLEVEL
+      is $LOGLEVEL\"\n\n    if [ \"$1\" = 'rtpengine' ]; then\n     
+      shift\n      exec rtpengine \\\n      --interface ${PRIVATE_INTERFACE}
+      --interface ${PUBLIC_INTERFACE} \\\n      --port-min ${RTP_START_PORT}
+      --port-max ${RTP_END_PORT} \\\n      --log-level ${LOGLEVEL} --port-min
+      ${RTP_START_PORT} --port-max ${RTP_END_PORT} \\\n      --listen-ng=22222
+      --listen-http=8080 --listen-udp=12222 \\\n     
+      --dtmf-log-dest=127.0.0.1:22223 \\\n      --listen-cli=127.0.0.1:9900
+      \\\n      --pidfile /var/run/rtpengine.pid \\\n      --recording-dir /tmp
+      --recording-method pcap --recording-format eth \\\n      --delete-delay 0
+      \\\n      --log-stderr \\\n      --foreground \\\n      $@\n    else
+      \n      exec \"$@\"\n   
+      fi\n\n"},"kind":"ConfigMap","metadata":{"annotations":{},"creationTimestamp":null,"name":"rtpengineentrypoint","namespace":"jambonz"}}
+  selfLink: /api/v1/namespaces/jambonz/configmaps/rtpengineentrypoint
+spec: {}
+data:
+  entrypoint.sh: |2+
+        #!/bin/bash
+        set -e
+
+        PATH=/usr/local/bin:$PATH
+        INTERFACE_LIST=("eth0" "ens3f0np0" "eno1" "ens33" )
+
+        # Override the default list if an environment variable is provided
+        if [ -n "$INTERFACE_LIST_OVERRIDE" ]; then
+          IFS=',' read -ra INTERFACE_LIST <<< "$INTERFACE_LIST_OVERRIDE"
+        fi
+
+        if [ -z "$PUBLIC_IP" ]; then
+          LOCAL_IP=$(ip addr show flannel.1 | awk '/inet / {print $2}' | cut -f1 -d'/')
+          # use following for cililum
+          # LOCAL_IP=$(ip addr show cilium_host | awk '/inet / {print $2}' | cut -f1 -d'/')
+
+          # Loop through interfaces to find the first one with an IP address
+          for iface in "${INTERFACE_LIST[@]}"; do
+            PUBLIC_IP=$(ip addr show "$iface" 2>/dev/null | awk '/inet / {print $2}' | cut -f1 -d'/')
+            if [ -n "$PUBLIC_IP" ]; then
+              break
+            fi
+          done
+
+          if [ -z "$PUBLIC_IP" ]; then
+            echo "Error: Could not determine PUBLIC_IP from the specified interfaces: ${INTERFACE_LIST[*]}"
+            exit 1
+          fi
+
+          PRIVATE_INTERFACE="private/${LOCAL_IP}"
+          PUBLIC_INTERFACE="public/${PUBLIC_IP}"
+        fi
+
+        if [ -z "$RTP_START_PORT" ]; then
+          RTP_START_PORT=40000
+        fi
+        if [ -z "$RTP_END_PORT" ]; then
+          RTP_END_PORT=60000
+        fi
+        if [ -z "$LOGLEVEL" ]; then
+          LOGLEVEL=5
+        fi
+
+        echo "LOGLEVEL is $LOGLEVEL"
+
+        if [ "$1" = 'rtpengine' ]; then
+          shift
+          exec rtpengine \
+          --interface ${PRIVATE_INTERFACE} --interface ${PUBLIC_INTERFACE} \
+          --port-min ${RTP_START_PORT} --port-max ${RTP_END_PORT} \
+          --log-level ${LOGLEVEL} --port-min ${RTP_START_PORT} --port-max ${RTP_END_PORT} \
+          --listen-ng=22222 --listen-http=8080 --listen-udp=12222 \
+          --dtmf-log-dest=127.0.0.1:22223 \
+          --listen-cli=127.0.0.1:9900 \
+          --pidfile /var/run/rtpengine.pid \
+          --recording-dir /tmp --recording-method pcap --recording-format eth \
+          --delete-delay 0 \
+          --log-stderr \
+          --foreground \
+          $@
+        else 
+          exec "$@"
+        fi
+

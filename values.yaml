@@ -20,7 +20,7 @@ global:
       enabled: false
       clusterIssuer: 
   cassandra:
-    enabled: true
+    enabled: false
   recordings:
     enabled: false
   track:
@@ -40,9 +40,12 @@ monitoring:
   enabled: true
   postgres: 
     secret: amFtYm9uZXM=
-
+  homer:
+    hostname: homer.jambonz.test
+  grafana:
+    hostname: grafana.test
 # (required) name of cloud provider: azure, aws, digitalocean, gcp, or none 
-cloud:
+cloud: 
 
 # set this to "1" if you are deploying on AWS and you are using IMDSv2
 awsUseIMDSv2:
@@ -127,7 +130,7 @@ drachtio:
 
 # freeswitch configuration
 freeswitch: 
-  image: drachtio/drachtio-freeswitch-mrf:0.5.6
+  image: syedasadabbas/drachtio-freeswitch-mrf-custom:0.25-700
   imagePullPolicy: IfNotPresent
   args:
     - freeswitch
@@ -158,7 +161,7 @@ api:
   replicas: 1
   podAnnotations:
   # (required) hostname for the jambonz port ingress
-  hostname:
+  hostname: api.test
   # defaults to http, if you have tls enabled change to https 
   # otherwise web to api connection will fail
   protocol:
