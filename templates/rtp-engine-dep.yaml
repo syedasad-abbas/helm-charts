@@ -1,0 +1,336 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: jambonz-sbc-rtp-6hmjg
+  generateName: jambonz-sbc-rtp-
+  namespace: jambonz
+  uid: b6d8a579-c476-4135-a975-c472a92e6824
+  resourceVersion: '580729'
+  generation: 1
+  creationTimestamp: '2025-11-11T18:14:55Z'
+  labels:
+    app: jambonz-sbc-rtp
+    controller-revision-hash: 56db996df6
+    pod-template-generation: '8'
+  annotations:
+    kubectl.kubernetes.io/restartedAt: '2025-11-09T21:35:25.659Z'
+  ownerReferences:
+    - apiVersion: apps/v1
+      kind: DaemonSet
+      name: jambonz-sbc-rtp
+      uid: 2a58cca9-e437-44db-90cf-48d658e14e74
+      controller: true
+      blockOwnerDeletion: true
+  selfLink: /api/v1/namespaces/jambonz/pods/jambonz-sbc-rtp-6hmjg
+status:
+  phase: Running
+  conditions:
+    - type: PodReadyToStartContainers
+      status: 'True'
+      lastProbeTime: null
+      lastTransitionTime: '2025-11-11T18:15:06Z'
+    - type: Initialized
+      status: 'True'
+      lastProbeTime: null
+      lastTransitionTime: '2025-11-11T18:15:06Z'
+    - type: Ready
+      status: 'True'
+      lastProbeTime: null
+      lastTransitionTime: '2025-11-11T18:15:35Z'
+    - type: ContainersReady
+      status: 'True'
+      lastProbeTime: null
+      lastTransitionTime: '2025-11-11T18:15:35Z'
+    - type: PodScheduled
+      status: 'True'
+      lastProbeTime: null
+      lastTransitionTime: '2025-11-11T18:14:55Z'
+  hostIP: 46.62.144.104
+  hostIPs:
+    - ip: 46.62.144.104
+  podIP: 46.62.144.104
+  podIPs:
+    - ip: 46.62.144.104
+  startTime: '2025-11-11T18:14:55Z'
+  initContainerStatuses:
+    - name: db-create-wait
+      state:
+        terminated:
+          exitCode: 0
+          reason: Completed
+          startedAt: '2025-11-11T18:15:05Z'
+          finishedAt: '2025-11-11T18:15:05Z'
+          containerID: >-
+            containerd://8bf0cd2403d11b1728ddf3f25b58a2721a3d7f30b046108ed61eba5dd4d7fe73
+      lastState: {}
+      ready: true
+      restartCount: 0
+      image: docker.io/kanisterio/mysql-sidecar:0.40.0
+      imageID: >-
+        docker.io/kanisterio/mysql-sidecar@sha256:7300e6d158fd9a82efef1387ac4cbfbbcebae1de27772dc69ae880721ab9cee4
+      containerID: >-
+        containerd://8bf0cd2403d11b1728ddf3f25b58a2721a3d7f30b046108ed61eba5dd4d7fe73
+      started: false
+      resources: {}
+      volumeMounts:
+        - name: kube-api-access-g8p8t
+          mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+          readOnly: true
+          recursiveReadOnly: Disabled
+      user:
+        linux:
+          uid: 0
+          gid: 0
+          supplementalGroups:
+            - 0
+  containerStatuses:
+    - name: rtpengine
+      state:
+        running:
+          startedAt: '2025-11-11T18:15:34Z'
+      lastState: {}
+      ready: true
+      restartCount: 0
+      image: docker.io/jambonz/rtpengine:0.1.6
+      imageID: >-
+        docker.io/jambonz/rtpengine@sha256:84bd7d0889e6eec0b0e4fec602efbcca29eb931498c5c59877b09f300c133e03
+      containerID: >-
+        containerd://d8c74d33264612a625a91a65e7f9b489153d5013ec21495b55f3ec5a6c521896
+      started: true
+      resources: {}
+      volumeMounts:
+        - name: rtpengine-entrypoint
+          mountPath: /newentrypoint.sh
+        - name: kube-api-access-g8p8t
+          mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+          readOnly: true
+          recursiveReadOnly: Disabled
+      user:
+        linux:
+          uid: 0
+          gid: 0
+          supplementalGroups:
+            - 0
+    - name: rtpengine-sidecar
+      state:
+        running:
+          startedAt: '2025-11-11T18:15:16Z'
+      lastState: {}
+      ready: true
+      restartCount: 0
+      image: docker.io/jambonz/rtpengine-sidecar:0.8.5
+      imageID: >-
+        docker.io/jambonz/rtpengine-sidecar@sha256:753614732f16425ab0a3ee1a72ef65147d54a2eab945fd5e82d9eba6f0e80a41
+      containerID: >-
+        containerd://5ca8bae699ebe70776ce9be5af0549fe9b93f4a3fa2369cbecd43f422b977946
+      started: true
+      resources: {}
+      volumeMounts:
+        - name: kube-api-access-g8p8t
+          mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+          readOnly: true
+          recursiveReadOnly: Disabled
+      user:
+        linux:
+          uid: 0
+          gid: 0
+          supplementalGroups:
+            - 0
+            - 1
+            - 2
+            - 3
+            - 4
+            - 6
+            - 10
+            - 11
+            - 20
+            - 26
+            - 27
+  qosClass: BestEffort
+spec:
+  volumes:
+    - name: rtpengine-entrypoint
+      configMap:
+        name: rtpengine-entrypoint
+        items:
+          - key: entrypoint.sh
+            path: entrypoint.sh
+        defaultMode: 420
+    - name: kube-api-access-g8p8t
+      projected:
+        sources:
+          - serviceAccountToken:
+              expirationSeconds: 3607
+              path: token
+          - configMap:
+              name: kube-root-ca.crt
+              items:
+                - key: ca.crt
+                  path: ca.crt
+          - downwardAPI:
+              items:
+                - path: namespace
+                  fieldRef:
+                    apiVersion: v1
+                    fieldPath: metadata.namespace
+        defaultMode: 420
+  initContainers:
+    - name: db-create-wait
+      image: kanisterio/mysql-sidecar:0.40.0
+      command:
+        - sh
+        - '-c'
+        - >
+          until mysql -u jambones -D jambones -h mysql.jambonz
+          -p${MYSQL_PASSWORD} --protocol=tcp -e "select count(*) from accounts";
+
+          do 
+            sleep 5
+          done
+      env:
+        - name: MYSQL_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: jambonz-secrets
+              key: MYSQL_PASSWORD
+      resources: {}
+      volumeMounts:
+        - name: kube-api-access-g8p8t
+          readOnly: true
+          mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+      imagePullPolicy: IfNotPresent
+  containers:
+    - name: rtpengine-sidecar
+      image: jambonz/rtpengine-sidecar:0.8.5
+      env:
+        - name: NODE_ENV
+          value: production
+        - name: K8S
+          value: '1'
+        - name: JAMBONES_LOGLEVEL
+          value: debug
+        - name: JAMBONES_REDIS_HOST
+          value: redis.jambonz
+        - name: JAMBONES_REDIS_PORT
+          value: '6379'
+        - name: RTPENGINE_DTMF_LOG_PORT
+          value: '22223'
+        - name: RTPENGINE_URL
+        - name: ENABLE_METRICS
+          value: '1'
+        - name: K8S_POD_NAME
+          valueFrom:
+            fieldRef:
+              apiVersion: v1
+              fieldPath: metadata.name
+        - name: STATS_HOST
+          value: telegraf.jambonz
+        - name: STATS_PORT
+          value: '8125'
+        - name: STATS_TAGS
+          value: pod:$(K8S_POD_NAME)
+        - name: STATS_PROTOCOL
+          value: tcp
+        - name: STATS_TELEGRAF
+          value: '1'
+        - name: STATS_SAMPLE_RATE
+          value: '1'
+      resources: {}
+      volumeMounts:
+        - name: kube-api-access-g8p8t
+          readOnly: true
+          mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+      imagePullPolicy: Always
+    - name: rtpengine
+      image: jambonz/rtpengine:0.1.6
+      command:
+        - /bin/bash
+        - /newentrypoint.sh
+      args:
+        - rtpengine
+        - '--listen-udp=22222'
+        - '--listen-http=22222'
+        - '--homer'
+        - heplify-server.jambonz:9060
+        - '--homer-protocol'
+        - udp
+        - '--homer-id'
+        - '11'
+        - '--log-level'
+        - '5'
+      ports:
+        - hostPort: 22222
+          containerPort: 22222
+          protocol: TCP
+      env:
+        - name: CLOUD
+          value: none
+        - name: IMDSv2
+        - name: DRACHTIO_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: jambonz-secrets
+              key: DRACHTIO_SECRET
+      resources: {}
+      volumeMounts:
+        - name: rtpengine-entrypoint
+          mountPath: /newentrypoint.sh
+          subPath: entrypoint.sh
+        - name: kube-api-access-g8p8t
+          readOnly: true
+          mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+      imagePullPolicy: IfNotPresent
+  restartPolicy: Always
+  terminationGracePeriodSeconds: 30
+  dnsPolicy: ClusterFirstWithHostNet
+  nodeSelector:
+    voip-environment: rtp
+  serviceAccountName: default
+  serviceAccount: default
+  nodeName: vm3
+  hostNetwork: true
+  securityContext: {}
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+          - matchFields:
+              - key: metadata.name
+                operator: In
+                values:
+                  - vm3
+  schedulerName: default-scheduler
+  tolerations:
+    - key: sbc-rtp
+      operator: Exists
+      effect: NoSchedule
+    - key: node.kubernetes.io/not-ready
+      operator: Exists
+      effect: NoExecute
+    - key: node.kubernetes.io/unreachable
+      operator: Exists
+      effect: NoExecute
+    - key: node.kubernetes.io/disk-pressure
+      operator: Exists
+      effect: NoSchedule
+    - key: node.kubernetes.io/memory-pressure
+      operator: Exists
+      effect: NoSchedule
+    - key: node.kubernetes.io/pid-pressure
+      operator: Exists
+      effect: NoSchedule
+    - key: node.kubernetes.io/unschedulable
+      operator: Exists
+      effect: NoSchedule
+    - key: node.kubernetes.io/network-unavailable
+      operator: Exists
+      effect: NoSchedule
+  priority: 0
+  enableServiceLinks: true
+  preemptionPolicy: PreemptLowerPriority
