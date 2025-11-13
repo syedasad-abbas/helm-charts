@@ -194,7 +194,7 @@ sbcInbound:
 
 # sbc-outbound configuration
 sbcOutbound: 
-  image: jambonz/sbc-outbound:0.8.5
+  image: syedasadabbas/sbc-outbound:latest
   imagePullPolicy: IfNotPresent
   drachtioPort: "4000"
   replicas: 1
